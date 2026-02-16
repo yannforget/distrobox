@@ -1,0 +1,9 @@
+FROM localhost/arch
+
+USER builduser
+WORKDIR /home/builduser
+RUN paru -S --noconfirm \
+    visual-studio-code-bin \
+    uv
+USER root
+WORKDIR /

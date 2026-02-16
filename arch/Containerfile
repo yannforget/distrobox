@@ -1,0 +1,39 @@
+FROM docker.io/archlinux:latest
+
+RUN pacman -Syu --noconfirm && \
+  pacman -S --noconfirm --needed \
+    base-devel \
+    git \
+    fish \
+    helix \
+    ripgrep \
+    awk \
+    sed \
+    fzf \
+    fd \
+    zoxide \
+    jq \
+    unzip \
+    wget \
+    curl \
+    tldr \
+    podman-compose \
+  && pacman -Scc --noconfirm
+
+RUN useradd -m --shell /usr/bin/fish builduser && \
+  echo "builduser ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+
+USER builduser
+WORKDIR /home/builduser
+RUN git clone https://aur.archlinux.org/paru.git && \
+  cd paru && \
+  makepkg -si --noconfirm && \
+  cd .. && rm -rf paru
+
+USER root
+WORKDIR /
+
+RUN ln -s /usr/bin/distrobox-host-exec /usr/local/bin/podman && \
+    ln -s /usr/bin/distrobox-host-exec /usr/local/bin/docker && \
+    ln -s /usr/bin/distrobox-host-exec /usr/local/bin/podman-compose && \
+    ln -s /usr/bin/distrobox-host-exec /usr/local/bin/flatpak
