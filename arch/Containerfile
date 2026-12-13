@@ -1,13 +1,12 @@
 FROM docker.io/archlinux:latest
 
-RUN pacman -Syu --noconfirm && \
-  pacman -S --noconfirm --needed \
+RUN pacman -Syu --noconfirm --needed \
     base-devel \
     git \
     fish \
     helix \
     ripgrep \
-    awk \
+    gawk \
     sed \
     fzf \
     fd \
@@ -17,22 +16,18 @@ RUN pacman -Syu --noconfirm && \
     wget \
     curl \
     tldr \
-    podman-compose \
-  && pacman -Scc --noconfirm
+    && rm -rf /var/cache/pacman/pkg/*
 
-RUN useradd -m --shell /usr/bin/fish builduser && \
-  echo "builduser ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+# makepkg needs an unprivileged user only while building the package.
+RUN useradd --system --create-home builduser && \
+    runuser -u builduser -- git clone --depth 1 https://aur.archlinux.org/paru-bin.git /home/builduser/paru-bin && \
+    cd /home/builduser/paru-bin && \
+    runuser -u builduser -- makepkg --noconfirm && \
+    pacman -U --noconfirm ./paru-bin-*.pkg.tar.zst && \
+    cd / && userdel --remove builduser && \
+    rm -rf /var/cache/pacman/pkg/* && paru --version
 
-USER builduser
-WORKDIR /home/builduser
-RUN git clone https://aur.archlinux.org/paru.git && \
-  cd paru && \
-  makepkg -si --noconfirm && \
-  cd .. && rm -rf paru
-
-USER root
-WORKDIR /
-
+# Use the host's container engine and Flatpak installation.
 RUN ln -s /usr/bin/distrobox-host-exec /usr/local/bin/podman && \
     ln -s /usr/bin/distrobox-host-exec /usr/local/bin/docker && \
     ln -s /usr/bin/distrobox-host-exec /usr/local/bin/podman-compose && \

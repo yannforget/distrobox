@@ -1,9 +1,15 @@
-FROM localhost/arch
+FROM localhost/arch:latest
 
-USER builduser
-WORKDIR /home/builduser
-RUN paru -S --noconfirm \
-    visual-studio-code-bin \
-    uv
-USER root
-WORKDIR /
+# Keep these large dependency trees cached when adding tools below.
+RUN pacman -Syu --noconfirm --needed \
+    gdal \
+    zed \
+    && rm -rf /var/cache/pacman/pkg/*
+
+# Add new development tools here.
+RUN pacman -Syu --noconfirm --needed \
+    chezmoi \
+    github-cli \
+    uv \
+    wl-clipboard \
+    && rm -rf /var/cache/pacman/pkg/*
