@@ -10,6 +10,8 @@ RUN pacman -Syu --noconfirm --needed \
 RUN pacman -Syu --noconfirm --needed \
     chezmoi \
     github-cli \
+    kind \
+    kubectl \
     uv \
     wl-clipboard \
     && rm -rf /var/cache/pacman/pkg/*
